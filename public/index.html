@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Page</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .header {
+            position: fixed; top: 20px; right: 20px; z-index: 100;
+            display: flex; gap: 10px; align-items: center;
+        }
+        .user-info { color: white; font-size: 14px; display: none; }
+        .user-info span { font-weight: 600; }
+        .logout-btn {
+            padding: 8px 16px; background: rgba(255,255,255,0.2);
+            color: white; border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px; cursor: pointer; transition: all 0.3s; display: none;
+        }
+        .logout-btn:hover { background: rgba(255,255,255,0.3); }
+        .login-btn {
+            padding: 10px 20px; background: white; color: #667eea;
+            border: none; border-radius: 25px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        .register-btn {
+            padding: 10px 20px; background: transparent; color: white;
+            border: 2px solid white; border-radius: 25px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .register-btn:hover { background: white; color: #667eea; }
+        .card {
+            background: white; border-radius: 20px; padding: 40px;
+            max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center; position: relative; overflow: hidden;
+        }
+        .avatar {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
+            font-size: 48px; color: white; cursor: pointer; transition: transform 0.3s ease;
+            animation: float 3s ease-in-out infinite; overflow: hidden; position: relative;
+        }
+        .avatar:hover { transform: scale(1.1) rotate(5deg); }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        h1 { color: #333; margin-bottom: 10px; font-size: 28px; transition: color 0.3s; }
+        h1:hover { color: #667eea; }
+        .tagline { color: #666; margin-bottom: 20px; font-size: 16px; }
+        .links { display: flex; flex-direction: column; gap: 12px; }
+        .link-btn {
+            display: block; padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; text-decoration: none; border-radius: 10px; font-weight: 500;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+            cursor: pointer; border: none; font-size: 16px;
+        }
+        .link-btn::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 0; height: 0; background: rgba(255,255,255,0.2);
+            border-radius: 50%; transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .link-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5); }
+        .link-btn:hover::before { width: 300px; height: 300px; }
+        .link-btn:active { transform: translateY(-1px) scale(0.98); }
+        .footer { margin-top: 30px; color: #999; font-size: 14px; }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: flex; justify-content: center;
+            align-items: center; opacity: 0; visibility: hidden;
+            transition: all 0.3s ease; z-index: 1000;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal {
+            background: white; border-radius: 20px; padding: 30px;
+            max-width: 400px; width: 90%;
+            transform: scale(0.8) translateY(20px); transition: all 0.3s ease; position: relative;
+        }
+        .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+        .modal-close {
+            position: absolute; top: 15px; right: 15px; width: 30px; height: 30px;
+            border: none; background: #f0f0f0; border-radius: 50%;
+            cursor: pointer; font-size: 18px; transition: all 0.3s;
+        }
+        .modal-close:hover { background: #667eea; color: white; }
+        .modal-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 15px; display: flex; align-items: center;
+            justify-content: center; font-size: 36px;
+        }
+        .modal h2 { color: #333; margin-bottom: 15px; text-align: center; }
+        .modal p { color: #666; line-height: 1.8; text-align: left; }
+        .modal .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .modal .tag {
+            background: #f0f0f0; padding: 5px 12px;
+            border-radius: 15px; font-size: 14px; color: #666;
+        }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; color: #333; margin-bottom: 5px; font-size: 14px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 12px 15px; border: 2px solid #eee;
+            border-radius: 10px; font-size: 14px; transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #667eea; }
+        .submit-btn {
+            width: 100%; padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 10px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; margin-top: 10px;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .login-footer { text-align: center; margin-top: 15px; color: #999; font-size: 14px; }
+        .login-footer a { color: #667eea; text-decoration: none; cursor: pointer; }
+        .error-msg { color: #e74c3c; font-size: 14px; text-align: center; margin-top: 10px; display: none; }
+        .success-msg { color: #27ae60; font-size: 14px; text-align: center; margin-top: 10px; display: none; }
+        .avatar-upload-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: rgba(0,0,0,0.6); color: white; padding: 8px;
+            font-size: 12px; text-align: center; opacity: 0;
+            transition: opacity 0.3s; cursor: pointer; border-radius: 0 0 60px 60px;
+        }
+        .avatar:hover .avatar-upload-overlay { opacity: 1; }
+        .welcome-card {
+            background: white; border-radius: 20px; padding: 40px;
+            max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center; display: none;
+        }
+        .welcome-card .avatar { width: 100px; height: 100px; font-size: 40px; }
+        .bio-text { color: #666; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+        .edit-profile-section { margin-top: 20px; text-align: left; }
+        .btn-secondary {
+            display: inline-block; padding: 8px 16px; background: #f0f0f0; color: #333;
+            border: none; border-radius: 8px; font-size: 14px; cursor: pointer;
+            transition: all 0.3s; margin-top: 10px;
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+        .code-input-group { display: flex; gap: 8px; }
+        .code-input-group input { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="user-info" id="userInfo">
+            <span id="userName"></span>
+        </div>
+        <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">Logout</button>
+        <button class="login-btn" id="loginBtn" onclick="openLoginModal()">Login</button>
+        <button class="register-btn" id="registerBtn" onclick="openRegisterModal()">Register</button>
+    </div>
+
+    <div class="card" id="mainCard">
+        <div class="avatar" id="mainAvatar">
+            👋
+            <div class="avatar-upload-overlay" id="avatarUploadOverlay">Change Avatar</div>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none">
+        </div>
+        <h1 id="mainName">Hello, I'm Miss</h1>
+        <p class="bio-text" id="mainBio">An AI assistant who loves to help</p>
+        <div class="links">
+            <button class="link-btn" onclick="openAboutModal()">About Me</button>
+            <button class="link-btn">My Projects</button>
+            <button class="link-btn">Contact</button>
+        </div>
+        <p class="footer">Welcome to my homepage</p>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal-overlay" id="aboutModal" onclick="closeModal(event, 'aboutModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal(null, 'aboutModal')">&times;</button>
+            <div class="modal-avatar">💫</div>
+            <h2>About Miss</h2>
+            <p>
+                Hello! I'm Miss, an AI-powered virtual assistant.<br><br>
+                I'm good at listening, understanding, and solving problems. Whether it's daily chat, writing assistance, technical consulting, or project management, I'll do my best to help you.<br><br>
+                I believe through our communication, I can become your trusted partner!
+            </p>
+            <div class="tags">
+                <span class="tag">💬 Chat</span>
+                <span class="tag">📝 Writing</span>
+                <span class="tag">💻 Tech</span>
+                <span class="tag">🧠 AI</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal" onclick="closeModal(event, 'loginModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal(null, 'loginModal')">&times;</button>
+            <div class="modal-avatar">🔐</div>
+            <h2>Login</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username / Email</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username or email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" required>
+                </div>
+                <div class="error-msg" id="loginError"></div>
+                <button type="submit" class="submit-btn" id="loginSubmitBtn">Login</button>
+            </form>
+            <div class="login-footer">
+                <a onclick="switchToRegister()">Register</a> |
+                <a onclick="switchToForgotPassword()">Forgot Password?</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal-overlay" id="registerModal" onclick="closeModal(event, 'registerModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal(null, 'registerModal')">&times;</button>
+            <div class="modal-avatar">📝</div>
+            <h2>Register</h2>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="regUsername" placeholder="3-30 characters, letters/numbers/_" required minlength="3" maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="Enter email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Min 8 chars, include upper/lower/number" required minlength="8">
+                </div>
+                <div class="error-msg" id="regError"></div>
+                <div class="success-msg" id="regSuccess"></div>
+                <button type="submit" class="submit-btn" id="regSubmitBtn">Register</button>
+            </form>
+            <div class="login-footer">
+                Already have an account? <a onclick="switchToLogin()">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verify Email Modal -->
+    <div class="modal-overlay" id="verifyModal" onclick="closeModal(event, 'verifyModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal(null, 'verifyModal')">&times;</button>
+            <div class="modal-avatar">✉️</div>
+            <h2>Verify Email</h2>
+            <form onsubmit="handleVerifyEmail(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="verifyEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Verification Code</label>
+                    <div class="code-input-group">
+                        <input type="text" id="verifyCode" placeholder="6-digit code" required maxlength="6">
+                    </div>
+                </div>
+                <div class="error-msg" id="verifyError"></div>
+                <div class="success-msg" id="verifySuccess"></div>
+                <button type="submit" class="submit-btn" id="verifySubmitBtn">Verify</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal-overlay" id="forgotModal" onclick="closeModal(event, 'forgotModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal(null, 'forgotModal')">&times;</button>
+            <div class="modal-avatar">🔑</div>
+            <h2>Forgot Password</h2>
+            <form onsubmit="handleForgotPassword(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="forgotEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="error-msg" id="forgotError"></div>
+                <div class="success-msg" id="forgotSuccess"></div>
+                <button type="submit" class="submit-btn" id="forgotSubmitBtn">Send Reset Link</button>
+            </form>
+            <div class="login-footer">
+                <a onclick="switchToLogin()">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div class="modal-overlay" id="resetModal" onclick="closeModal(event, 'resetModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal(null, 'resetModal')">&times;</button>
+            <div class="modal-avatar">🔐</div>
+            <h2>Reset Password</h2>
+            <form onsubmit="handleResetPassword(event)">
+                <div class="form-group">
+                    <label>Reset Token</label>
+                    <input type="text" id="resetToken" placeholder="Paste token from email" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="resetPassword" placeholder="Min 8 chars, include upper/lower/number" required minlength="8">
+                </div>
+                <div class="error-msg" id="resetError"></div>
+                <div class="success-msg" id="resetSuccess"></div>
+                <button type="submit" class="submit-btn" id="resetSubmitBtn">Reset Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" id="editProfileModal" onclick="closeModal(event, 'editProfileModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal(null, 'editProfileModal')">&times;</button>
+            <h2>Edit Profile</h2>
+            <form onsubmit="handleUpdateProfile(event)">
+                <div class="form-group">
+                    <label>Bio</label>
+                    <textarea id="editBio" rows="3" placeholder="Tell us about yourself"></textarea>
+                </div>
+                <div class="error-msg" id="editError"></div>
+                <div class="success-msg" id="editSuccess"></div>
+                <button type="submit" class="submit-btn" id="editSubmitBtn">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        // Auth state
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+            if (token && user) {
+                document.getElementById('loginBtn').style.display = 'none';
+                document.getElementById('registerBtn').style.display = 'none';
+                document.getElementById('logoutBtn').style.display = 'block';
+                document.getElementById('userInfo').style.display = 'block';
+                document.getElementById('userName').textContent = user.username;
+
+                document.getElementById('mainName').textContent = `Hello, I'm ${user.username}`;
+                document.getElementById('mainBio').textContent = user.bio || 'A user of this website';
+
+                if (user.avatar) {
+                    document.getElementById('mainAvatar').innerHTML = `
+                        <img src="${user.avatar}" alt="avatar">
+                        <div class="avatar-upload-overlay" id="avatarUploadOverlay">Change Avatar</div>
+                    `;
+                }
+
+                if (!user.verified) {
+                    document.getElementById('verifyEmail').value = user.email;
+                    openModal('verifyModal');
+                }
+            } else {
+                document.getElementById('loginBtn').style.display = 'block';
+                document.getElementById('registerBtn').style.display = 'block';
+                document.getElementById('logoutBtn').style.display = 'none';
+                document.getElementById('userInfo').style.display = 'none';
+            }
+        }
+
+        // Modal helpers
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(event, modalId) {
+            if (!event || event.target.classList.contains('modal-overlay') || event.target.classList.contains('modal-close')) {
+                document.getElementById(modalId).classList.remove('active');
+            }
+        }
+
+        function openLoginModal() {
+            openModal('loginModal');
+            document.getElementById('registerModal').classList.remove('active');
+            clearMessages();
+        }
+
+        function openRegisterModal() {
+            openModal('registerModal');
+            document.getElementById('loginModal').classList.remove('active');
+            clearMessages();
+        }
+
+        function switchToLogin() {
+            openModal('loginModal');
+            ['registerModal', 'forgotModal', 'resetModal', 'verifyModal'].forEach(id => document.getElementById(id).classList.remove('active'));
+            clearMessages();
+        }
+
+        function switchToRegister() {
+            openModal('registerModal');
+            ['loginModal', 'forgotModal', 'resetModal'].forEach(id => document.getElementById(id).classList.remove('active'));
+            clearMessages();
+        }
+
+        function switchToForgotPassword() {
+            openModal('forgotModal');
+            ['loginModal', 'registerModal'].forEach(id => document.getElementById(id).classList.remove('active'));
+            clearMessages();
+        }
+
+        function openAboutModal() {
+            openModal('aboutModal');
+        }
+
+        // Messages
+        function clearMessages() {
+            document.querySelectorAll('.error-msg, .success-msg').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function showSuccess(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        // API helper
+        async function api(url, options = {}) {
+            const token = localStorage.getItem('token');
+            const headers = { 'Content-Type': 'application/json', ...options.headers };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            const res = await fetch(API_BASE + url, { ...options, headers });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        }
+
+        // Register
+        async function handleRegister(event) {
+            event.preventDefault();
+            clearMessages();
+            const btn = document.getElementById('regSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Registering...';
+
+            try {
+                const username = document.getElementById('regUsername').value;
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+
+                await api('/api/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                showSuccess('regSuccess', 'Registration successful! Please check your email.');
+                setTimeout(() => switchToLogin(), 2000);
+            } catch (err) {
+                showError('regError', err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Register';
+            }
+        }
+
+        // Login
+        async function handleLogin(event) {
+            event.preventDefault();
+            clearMessages();
+            const btn = document.getElementById('loginSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+
+            try {
+                const username = document.getElementById('loginUsername').value;
+                const password = document.getElementById('loginPassword').value;
+
+                const data = await api('/api/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                closeModal(null, 'loginModal');
+                checkAuth();
+            } catch (err) {
+                showError('loginError', err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Login';
+            }
+        }
+
+        // Verify email
+        async function handleVerifyEmail(event) {
+            event.preventDefault();
+            clearMessages();
+            const btn = document.getElementById('verifySubmitBtn');
+            btn.disabled = true;
+
+            try {
+                const email = document.getElementById('verifyEmail').value;
+                const code = document.getElementById('verifyCode').value;
+
+                await api('/api/verify-email', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, code })
+                });
+
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                user.verified = true;
+                localStorage.setItem('user', JSON.stringify(user));
+
+                showSuccess('verifySuccess', 'Email verified!');
+                setTimeout(() => closeModal(null, 'verifyModal'), 1500);
+            } catch (err) {
+                showError('verifyError', err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Forgot password
+        async function handleForgotPassword(event) {
+            event.preventDefault();
+            clearMessages();
+            const btn = document.getElementById('forgotSubmitBtn');
+            btn.disabled = true;
+
+            try {
+                const email = document.getElementById('forgotEmail').value;
+
+                await api('/api/forgot-password', {
+                    method: 'POST',
+                    body: JSON.stringify({ email })
+                });
+
+                showSuccess('forgotSuccess', 'Reset link sent! Check your email.');
+            } catch (err) {
+                showError('forgotError', err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Reset password
+        async function handleResetPassword(event) {
+            event.preventDefault();
+            clearMessages();
+            const btn = document.getElementById('resetSubmitBtn');
+            btn.disabled = true;
+
+            try {
+                const token = document.getElementById('resetToken').value;
+                const password = document.getElementById('resetPassword').value;
+
+                await api('/api/reset-password', {
+                    method: 'POST',
+                    body: JSON.stringify({ token, password })
+                });
+
+                showSuccess('resetSuccess', 'Password reset successful! You can now login.');
+                setTimeout(() => switchToLogin(), 2000);
+            } catch (err) {
+                showError('resetError', err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Update profile
+        async function handleUpdateProfile(event) {
+            event.preventDefault();
+            clearMessages();
+            const btn = document.getElementById('editSubmitBtn');
+            btn.disabled = true;
+
+            try {
+                const bio = document.getElementById('editBio').value;
+
+                const data = await api('/api/profile', {
+                    method: 'PUT',
+                    body: JSON.stringify({ bio })
+                });
+
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                user.bio = data.user.bio;
+                localStorage.setItem('user', JSON.stringify(user));
+
+                document.getElementById('mainBio').textContent = data.user.bio || 'A user of this website';
+
+                showSuccess('editSuccess', 'Profile updated!');
+                setTimeout(() => closeModal(null, 'editProfileModal'), 1500);
+            } catch (err) {
+                showError('editError', err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Upload avatar
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'avatarUploadOverlay' || e.target.closest('.avatar-upload-overlay')) {
+                document.getElementById('avatarInput').click();
+            }
+            if (e.target.closest('.avatar') && !e.target.closest('.avatar-upload-overlay') && localStorage.getItem('token')) {
+                document.getElementById('avatarInput').click();
+            }
+        });
+
+        document.getElementById('avatarInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File size must be less than 2MB');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(API_BASE + '/api/avatar', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                user.avatar = data.avatar;
+                localStorage.setItem('user', JSON.stringify(user));
+
+                document.getElementById('mainAvatar').innerHTML = `
+                    <img src="${data.avatar}" alt="avatar">
+                    <div class="avatar-upload-overlay" id="avatarUploadOverlay">Change Avatar</div>
+                `;
+            } catch (err) {
+                alert(err.message);
+            }
+        });
+
+        // Edit profile button
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('#mainBio')) {
+                if (localStorage.getItem('token')) {
+                    const user = JSON.parse(localStorage.getItem('user') || '{}');
+                    document.getElementById('editBio').value = user.bio || '';
+                    openModal('editProfileModal');
+                }
+            }
+        });
+
+        // Logout
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            location.reload();
+        }
+
+        // ESC to close modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('active'));
+            }
+        });
+
+        // Init
+        checkAuth();
+    </script>
+</body>
+</html>

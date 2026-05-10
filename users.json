@@ -1,0 +1,42 @@
+[
+  {
+    "id": "1778399923375",
+    "username": "miss",
+    "email": "2212015534@qq.com",
+    "password": "$2a$12$UvQjs.pcY9mwkKurIg8LWefIQSQhSZy.e.auMOTeqhqWFgrXqSfAS",
+    "avatar": null,
+    "bio": "",
+    "createdAt": "2026-05-10T07:58:43.375Z",
+    "verified": false
+  },
+  {
+    "id": "1778400001282",
+    "username": "newtest",
+    "email": "test2@example.com",
+    "password": "$2a$12$.kT5m6o3wUdDA22U.vzt2uzBCxhCB200JrweDVb77Tdf.1sf.ooXC",
+    "avatar": null,
+    "bio": "",
+    "createdAt": "2026-05-10T08:00:01.282Z",
+    "verified": false
+  },
+  {
+    "id": "1778400094176",
+    "username": "verifytest",
+    "email": "verify@example.com",
+    "password": "$2a$12$qB8FgOpoqm6jmM7E3IEdnutVoeziXwrOF7t01lpuhlrywG60/SJX2",
+    "avatar": null,
+    "bio": "",
+    "createdAt": "2026-05-10T08:01:34.176Z",
+    "verified": false
+  },
+  {
+    "id": "1778400217966",
+    "username": "logtest",
+    "email": "log@example.com",
+    "password": "$2a$12$n8oNlBURJAEScbIlVXImb.GfLA..cQKKPmpWjHETQcKeqz5c5mH5y",
+    "avatar": null,
+    "bio": "",
+    "createdAt": "2026-05-10T08:03:37.966Z",
+    "verified": false
+  }
+]
