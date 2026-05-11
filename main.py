@@ -51,6 +51,29 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# Request logging middleware
+import logging
+import time as _time
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+request_logger = logging.getLogger("request")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start = _time.time()
+    response = await call_next(request)
+    duration_ms = round((_time.time() - start) * 1000)
+    status = response.status_code
+    color = "\033[32m" if status < 300 else "\033[33m" if status < 400 else "\033[31m"
+    reset = "\033[0m"
+    request_logger.info(
+        f"{color}{request.method}{reset} {request.url.path} {status} {duration_ms}ms {request.client.host if request.client else '-'}"
+    )
+    return response
+
+
 # Static files
 app.mount("/uploads", StaticFiles(directory="public/uploads", check_dir=False), name="uploads")
 
@@ -65,14 +88,22 @@ class RegisterRequest(BaseModel):
     @classmethod
     def username_valid(cls, value: str) -> str:
         if len(value) < 3 or len(value) > 30:
-            raise ValueError("Username must be between 3 and 30 characters")
+            raise ValueError("用户名长度需在 3-30 位之间")
         return value
 
     @field_validator("password")
     @classmethod
     def password_valid(cls, value: str) -> str:
-        if len(value) < 6:
-            raise ValueError("Password must be at least 6 characters")
+        import re
+
+        if len(value) < 8:
+            raise ValueError("密码至少 8 位")
+        if not re.search(r"[a-z]", value):
+            raise ValueError("密码需包含小写字母")
+        if not re.search(r"[A-Z]", value):
+            raise ValueError("密码需包含大写字母")
+        if not re.search(r"\d", value):
+            raise ValueError("密码需包含数字")
         return value
 
 
@@ -97,8 +128,16 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def password_valid(cls, value: str) -> str:
-        if len(value) < 6:
-            raise ValueError("Password must be at least 6 characters")
+        import re
+
+        if len(value) < 8:
+            raise ValueError("密码至少 8 位")
+        if not re.search(r"[a-z]", value):
+            raise ValueError("密码需包含小写字母")
+        if not re.search(r"[A-Z]", value):
+            raise ValueError("密码需包含大写字母")
+        if not re.search(r"\d", value):
+            raise ValueError("密码需包含数字")
         return value
 
 
