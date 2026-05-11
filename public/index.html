@@ -3,81 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Personal Page</title>
+    <title>简易贴吧</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #f4f5f7;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            color: #333;
         }
-        .header {
-            position: fixed; top: 20px; right: 20px; z-index: 100;
-            display: flex; gap: 10px; align-items: center;
-        }
-        .user-info { color: white; font-size: 14px; display: none; }
-        .user-info span { font-weight: 600; }
-        .logout-btn {
-            padding: 8px 16px; background: rgba(255,255,255,0.2);
-            color: white; border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 25px; cursor: pointer; transition: all 0.3s; display: none;
-        }
-        .logout-btn:hover { background: rgba(255,255,255,0.3); }
-        .login-btn {
-            padding: 10px 20px; background: white; color: #667eea;
-            border: none; border-radius: 25px; font-weight: 600;
-            cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
-        .register-btn {
-            padding: 10px 20px; background: transparent; color: white;
-            border: 2px solid white; border-radius: 25px; font-weight: 600;
-            cursor: pointer; transition: all 0.3s ease;
-        }
-        .register-btn:hover { background: white; color: #667eea; }
-        .card {
-            background: white; border-radius: 20px; padding: 40px;
-            max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            text-align: center; position: relative; overflow: hidden;
-        }
-        .avatar {
-            width: 120px; height: 120px; border-radius: 50%;
+        /* Nav */
+        .navbar {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
-            font-size: 48px; color: white; cursor: pointer; transition: transform 0.3s ease;
-            animation: float 3s ease-in-out infinite; overflow: hidden; position: relative;
+            padding: 0 20px; height: 56px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
         }
-        .avatar:hover { transform: scale(1.1) rotate(5deg); }
-        .avatar img { width: 100%; height: 100%; object-fit: cover; }
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+        .nav-brand { color: white; font-size: 20px; font-weight: 700; cursor: pointer; text-decoration: none; }
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .nav-btn {
+            padding: 7px 16px; border-radius: 20px; font-size: 14px;
+            cursor: pointer; border: none; font-weight: 500; transition: all 0.2s;
         }
-        h1 { color: #333; margin-bottom: 10px; font-size: 28px; transition: color 0.3s; }
-        h1:hover { color: #667eea; }
-        .tagline { color: #666; margin-bottom: 20px; font-size: 16px; }
-        .links { display: flex; flex-direction: column; gap: 12px; }
-        .link-btn {
-            display: block; padding: 14px 24px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white; text-decoration: none; border-radius: 10px; font-weight: 500;
-            transition: all 0.3s ease; position: relative; overflow: hidden;
-            cursor: pointer; border: none; font-size: 16px;
+        .nav-btn-primary { background: white; color: #667eea; }
+        .nav-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .nav-btn-ghost { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+        .nav-btn-ghost:hover { background: rgba(255,255,255,0.25); }
+        .nav-user { color: white; font-size: 14px; font-weight: 500; }
+        .nav-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(255,255,255,0.3); display: flex; align-items: center;
+            justify-content: center; font-size: 14px; cursor: pointer;
+            overflow: hidden; border: 2px solid rgba(255,255,255,0.5);
         }
-        .link-btn::before {
-            content: ''; position: absolute; top: 50%; left: 50%;
-            width: 0; height: 0; background: rgba(255,255,255,0.2);
-            border-radius: 50%; transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
+        .nav-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Container */
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        /* Post Card */
+        .post-card {
+            background: white; border-radius: 12px; padding: 20px;
+            margin-bottom: 12px; cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
         }
-        .link-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5); }
-        .link-btn:hover::before { width: 300px; height: 300px; }
-        .link-btn:active { transform: translateY(-1px) scale(0.98); }
-        .footer { margin-top: 30px; color: #999; font-size: 14px; }
+        .post-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); transform: translateY(-1px); }
+        .post-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .post-author-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: white; font-weight: 600;
+        }
+        .post-author-name { font-size: 14px; color: #666; font-weight: 500; }
+        .post-time { font-size: 12px; color: #aaa; }
+        .post-title { font-size: 18px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; line-height: 1.4; }
+        .post-preview { font-size: 14px; color: #666; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .post-stats { display: flex; gap: 20px; margin-top: 12px; font-size: 13px; color: #999; }
+        .post-stat { display: flex; align-items: center; gap: 4px; }
+
+        /* Fab button */
+        .fab {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; border: none; font-size: 28px;
+            cursor: pointer; box-shadow: 0 4px 20px rgba(102,126,234,0.5);
+            transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .fab:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(102,126,234,0.6); }
+
+        /* Post Detail */
+        .post-detail { background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .post-detail .post-title { font-size: 22px; margin-bottom: 12px; }
+        .post-detail .post-content { font-size: 15px; color: #444; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+        .post-detail .post-actions { display: flex; gap: 16px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
+        .action-btn {
+            display: flex; align-items: center; gap: 6px;
+            padding: 8px 16px; border-radius: 20px; border: 1px solid #e0e0e0;
+            background: white; cursor: pointer; font-size: 14px; color: #666; transition: all 0.2s;
+        }
+        .action-btn:hover { border-color: #667eea; color: #667eea; }
+        .action-btn.liked { background: #667eea; color: white; border-color: #667eea; }
+        .delete-btn { color: #e74c3c; border-color: #fdd; }
+        .delete-btn:hover { background: #e74c3c; color: white; border-color: #e74c3c; }
+
+        /* Reply */
+        .reply-section { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .reply-section h3 { font-size: 16px; margin-bottom: 16px; color: #333; }
+        .reply-input-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .reply-input-box textarea {
+            flex: 1; padding: 12px; border: 2px solid #eee; border-radius: 10px;
+            font-size: 14px; resize: vertical; min-height: 60px; font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .reply-input-box textarea:focus { outline: none; border-color: #667eea; }
+        .reply-send-btn {
+            padding: 12px 20px; background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; border: none; border-radius: 10px; font-size: 14px;
+            cursor: pointer; font-weight: 500; transition: all 0.2s; align-self: flex-end;
+        }
+        .reply-send-btn:hover { transform: translateY(-1px); }
+        .reply-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .reply-item { padding: 14px 0; border-bottom: 1px solid #f5f5f5; }
+        .reply-item:last-child { border-bottom: none; }
+        .reply-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .reply-author { font-size: 14px; font-weight: 500; color: #333; }
+        .reply-time { font-size: 12px; color: #aaa; }
+        .reply-content { font-size: 14px; color: #555; line-height: 1.6; }
+        .reply-actions { display: flex; gap: 12px; margin-top: 8px; }
+        .reply-action {
+            font-size: 13px; color: #999; cursor: pointer; display: flex;
+            align-items: center; gap: 4px; transition: color 0.2s;
+        }
+        .reply-action:hover { color: #667eea; }
+        .reply-action.liked { color: #667eea; font-weight: 500; }
+
+        /* Profile page */
+        .profile-header {
+            background: white; border-radius: 12px; padding: 24px;
+            text-align: center; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .profile-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0 auto 12px; display: flex; align-items: center;
+            justify-content: center; font-size: 32px; color: white;
+            overflow: hidden;
+        }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-name { font-size: 20px; font-weight: 600; }
+        .profile-bio { font-size: 14px; color: #888; margin-top: 6px; }
+        .profile-stats { display: flex; justify-content: center; gap: 30px; margin-top: 16px; }
+        .profile-stat-num { font-size: 20px; font-weight: 700; color: #667eea; }
+        .profile-stat-label { font-size: 12px; color: #999; }
+        .tab-bar { display: flex; background: white; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .tab-item {
+            flex: 1; padding: 14px; text-align: center; font-size: 14px;
+            cursor: pointer; color: #888; font-weight: 500; transition: all 0.2s; border-bottom: 3px solid transparent;
+        }
+        .tab-item.active { color: #667eea; border-bottom-color: #667eea; background: #f8f9ff; }
+
+        /* Pagination */
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+        .page-btn {
+            padding: 8px 16px; border-radius: 8px; border: 1px solid #e0e0e0;
+            background: white; cursor: pointer; font-size: 14px; transition: all 0.2s;
+        }
+        .page-btn:hover { border-color: #667eea; color: #667eea; }
+        .page-btn.active { background: #667eea; color: white; border-color: #667eea; }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Back button */
+        .back-link { display: inline-flex; align-items: center; gap: 6px; color: #667eea; font-size: 14px; cursor: pointer; margin-bottom: 16px; font-weight: 500; }
+        .back-link:hover { text-decoration: underline; }
+
+        /* Modal (reuse) */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.5); display: flex; justify-content: center;
@@ -86,759 +168,484 @@
         }
         .modal-overlay.active { opacity: 1; visibility: visible; }
         .modal {
-            background: white; border-radius: 20px; padding: 30px;
-            max-width: 400px; width: 90%;
-            transform: scale(0.8) translateY(20px); transition: all 0.3s ease; position: relative;
+            background: white; border-radius: 16px; padding: 28px;
+            max-width: 460px; width: 90%;
+            transform: scale(0.9) translateY(20px); transition: all 0.3s ease; position: relative;
         }
         .modal-overlay.active .modal { transform: scale(1) translateY(0); }
         .modal-close {
-            position: absolute; top: 15px; right: 15px; width: 30px; height: 30px;
+            position: absolute; top: 14px; right: 14px; width: 30px; height: 30px;
             border: none; background: #f0f0f0; border-radius: 50%;
             cursor: pointer; font-size: 18px; transition: all 0.3s;
         }
         .modal-close:hover { background: #667eea; color: white; }
-        .modal-avatar {
-            width: 80px; height: 80px; border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            margin: 0 auto 15px; display: flex; align-items: center;
-            justify-content: center; font-size: 36px;
-        }
-        .modal h2 { color: #333; margin-bottom: 15px; text-align: center; }
-        .modal p { color: #666; line-height: 1.8; text-align: left; }
-        .modal .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
-        .modal .tag {
-            background: #f0f0f0; padding: 5px 12px;
-            border-radius: 15px; font-size: 14px; color: #666;
-        }
-        .form-group { margin-bottom: 15px; text-align: left; }
-        .form-group label { display: block; color: #333; margin-bottom: 5px; font-size: 14px; }
+        .modal-icon { text-align: center; font-size: 40px; margin-bottom: 12px; }
+        .modal h2 { color: #333; margin-bottom: 16px; text-align: center; font-size: 20px; }
+        .form-group { margin-bottom: 14px; text-align: left; }
+        .form-group label { display: block; color: #333; margin-bottom: 5px; font-size: 14px; font-weight: 500; }
         .form-group input, .form-group textarea {
-            width: 100%; padding: 12px 15px; border: 2px solid #eee;
-            border-radius: 10px; font-size: 14px; transition: border-color 0.3s;
-            font-family: inherit;
+            width: 100%; padding: 11px 14px; border: 2px solid #eee;
+            border-radius: 10px; font-size: 14px; transition: border-color 0.2s; font-family: inherit;
         }
         .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #667eea; }
         .submit-btn {
             width: 100%; padding: 12px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white; border: none; border-radius: 10px;
-            font-size: 16px; font-weight: 600; cursor: pointer;
-            transition: all 0.3s; margin-top: 10px;
+            font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s; margin-top: 8px;
         }
-        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
         .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .login-footer { text-align: center; margin-top: 15px; color: #999; font-size: 14px; }
-        .login-footer a { color: #667eea; text-decoration: none; cursor: pointer; }
-        .error-msg { color: #e74c3c; font-size: 14px; text-align: center; margin-top: 10px; display: none; }
-        .success-msg { color: #27ae60; font-size: 14px; text-align: center; margin-top: 10px; display: none; }
-        .avatar-upload-overlay {
-            position: absolute; bottom: 0; left: 0; right: 0;
-            background: rgba(0,0,0,0.6); color: white; padding: 8px;
-            font-size: 12px; text-align: center; opacity: 0;
-            transition: opacity 0.3s; cursor: pointer; border-radius: 0 0 60px 60px;
-        }
-        .avatar:hover .avatar-upload-overlay { opacity: 1; }
-        .welcome-card {
-            background: white; border-radius: 20px; padding: 40px;
-            max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            text-align: center; display: none;
-        }
-        .welcome-card .avatar { width: 100px; height: 100px; font-size: 40px; }
-        .bio-text { color: #666; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
-        .edit-profile-section { margin-top: 20px; text-align: left; }
-        .btn-secondary {
-            display: inline-block; padding: 8px 16px; background: #f0f0f0; color: #333;
-            border: none; border-radius: 8px; font-size: 14px; cursor: pointer;
-            transition: all 0.3s; margin-top: 10px;
-        }
-        .btn-secondary:hover { background: #e0e0e0; }
-        .code-input-group { display: flex; gap: 8px; }
-        .code-input-group input { flex: 1; }
-        .project-list { text-align: left; }
-        .project-item {
-            background: #f8f9fa; border-radius: 12px; padding: 16px;
-            margin-bottom: 12px; transition: all 0.3s;
-        }
-        .project-item:hover { transform: translateX(5px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        .project-item h3 { color: #333; font-size: 16px; margin-bottom: 6px; }
-        .project-item p { color: #888; font-size: 13px; line-height: 1.5; }
-        .project-item .project-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-        .project-item .project-tag {
-            background: linear-gradient(135deg, #667eea20, #764ba220);
-            color: #667eea; padding: 3px 10px; border-radius: 12px; font-size: 12px;
-        }
-        .contact-list { text-align: left; }
-        .contact-item {
-            display: flex; align-items: center; gap: 12px;
-            padding: 14px; border-radius: 10px; margin-bottom: 10px;
-            background: #f8f9fa; transition: all 0.3s; text-decoration: none; color: inherit;
-        }
-        .contact-item:hover { background: #eef0ff; transform: translateX(5px); }
-        .contact-item .contact-icon { font-size: 24px; }
-        .contact-item .contact-info { flex: 1; }
-        .contact-item .contact-label { font-size: 13px; color: #999; }
-        .contact-item .contact-value { font-size: 15px; color: #333; font-weight: 500; }
-        .edit-btn-inline {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 6px 14px; background: #f0f0f0; color: #666;
-            border: none; border-radius: 20px; font-size: 13px; cursor: pointer;
-            transition: all 0.3s; margin-top: 8px;
-        }
-        .edit-btn-inline:hover { background: #667eea; color: white; }
-
-        /* Loading spinner */
-        .btn-loading {
-            position: relative;
-            pointer-events: none;
-            color: transparent !important;
-        }
+        .btn-loading { position: relative; pointer-events: none; color: transparent !important; }
         .btn-loading::after {
-            content: '';
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 20px; height: 20px;
-            margin: -10px 0 0 -10px;
-            border: 3px solid rgba(255,255,255,0.3);
-            border-top-color: white;
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 20px; height: 20px; margin: -10px 0 0 -10px;
+            border: 3px solid rgba(255,255,255,0.3); border-top-color: white;
+            border-radius: 50%; animation: spin 0.6s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+        .login-footer { text-align: center; margin-top: 14px; color: #999; font-size: 14px; }
+        .login-footer a { color: #667eea; text-decoration: none; cursor: pointer; font-weight: 500; }
+        .error-msg { color: #e74c3c; font-size: 14px; text-align: center; margin-top: 8px; display: none; }
+        .success-msg { color: #27ae60; font-size: 14px; text-align: center; margin-top: 8px; display: none; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #aaa; }
+        .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 15px; }
 
-        /* Mobile responsive */
+        /* Mobile */
         @media (max-width: 480px) {
-            body { padding: 10px; align-items: flex-start; padding-top: 70px; }
-            .header { top: 10px; right: 10px; gap: 6px; }
-            .login-btn, .register-btn { padding: 7px 14px; font-size: 13px; }
-            .logout-btn { padding: 6px 12px; font-size: 13px; }
-            .card { padding: 25px 20px; border-radius: 16px; }
-            .avatar { width: 90px; height: 90px; font-size: 36px; }
-            h1 { font-size: 22px; }
-            .tagline { font-size: 14px; }
-            .link-btn { padding: 12px 20px; font-size: 14px; }
-            .modal { padding: 20px; width: 95%; }
-            .modal h2 { font-size: 20px; }
-            .form-group input, .form-group textarea { padding: 10px 12px; font-size: 13px; }
-            .submit-btn { padding: 10px; font-size: 14px; }
-            .project-item { padding: 12px; }
-            .contact-item { padding: 10px; }
+            .container { padding: 12px; }
+            .navbar { padding: 0 12px; }
+            .nav-brand { font-size: 17px; }
+            .nav-btn { padding: 6px 12px; font-size: 13px; }
+            .post-card { padding: 16px; }
+            .post-title { font-size: 16px; }
+            .post-detail { padding: 18px; }
+            .modal { padding: 20px; }
+            .fab { width: 48px; height: 48px; font-size: 24px; bottom: 20px; right: 20px; }
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="user-info" id="userInfo">
-            <span id="userName"></span>
-        </div>
-        <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">Logout</button>
-        <button class="login-btn" id="loginBtn" onclick="openLoginModal()">Login</button>
-        <button class="register-btn" id="registerBtn" onclick="openRegisterModal()">Register</button>
-    </div>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a class="nav-brand" onclick="navigate('')">💬 简易贴吧</a>
+        <div class="nav-right" id="navRight"></div>
+    </nav>
 
-    <div class="card" id="mainCard">
-        <div class="avatar" id="mainAvatar">
-            👋
-            <div class="avatar-upload-overlay" id="avatarUploadOverlay">更换头像</div>
-            <input type="file" id="avatarInput" accept="image/*" style="display:none">
-        </div>
-        <h1 id="mainName">你好，我是 Miss</h1>
-        <p class="bio-text" id="mainBio">一个热爱帮助他人的 AI 助手</p>
-        <button class="edit-btn-inline" id="editProfileBtn" style="display:none" onclick="openEditProfile()">✏️ 编辑资料</button>
-        <div class="links">
-            <button class="link-btn" onclick="openAboutModal()">关于我</button>
-            <button class="link-btn" onclick="openModal('projectsModal')">我的项目</button>
-            <button class="link-btn" onclick="openModal('contactModal')">联系方式</button>
-        </div>
-        <p class="footer">欢迎来到我的主页</p>
-    </div>
+    <!-- Main Content -->
+    <div class="container" id="app"></div>
 
-    <!-- About Modal -->
-    <div class="modal-overlay" id="aboutModal" onclick="closeModal(event, 'aboutModal')">
-        <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'aboutModal')">&times;</button>
-            <div class="modal-avatar">💫</div>
-            <h2>关于我</h2>
-            <p>
-                你好！我是 Miss，一个 AI 驱动的虚拟助手。<br><br>
-                我擅长倾听、理解和解决问题。无论是日常聊天、写作辅助、技术咨询还是项目管理，我都会尽力帮助你。<br><br>
-                我相信通过我们的沟通，我可以成为你值得信赖的伙伴！
-            </p>
-            <div class="tags">
-                <span class="tag">💬 聊天</span>
-                <span class="tag">📝 写作</span>
-                <span class="tag">💻 技术</span>
-                <span class="tag">🧠 AI</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Projects Modal -->
-    <div class="modal-overlay" id="projectsModal" onclick="closeModal(event, 'projectsModal')">
-        <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'projectsModal')">&times;</button>
-            <div class="modal-avatar">🚀</div>
-            <h2>我的项目</h2>
-            <div class="project-list">
-                <div class="project-item">
-                    <h3>📌 个人主页</h3>
-                    <p>一个全栈个人网站，支持用户注册、邮箱验证、头像上传等功能。前端使用原生 HTML/CSS/JS，后端支持 Node.js 和 Python 双版本。</p>
-                    <div class="project-tags">
-                        <span class="project-tag">FastAPI</span>
-                        <span class="project-tag">Express</span>
-                        <span class="project-tag">JWT</span>
-                    </div>
-                </div>
-                <div class="project-item">
-                    <h3>🤖 AI 对话助手</h3>
-                    <p>基于大语言模型的智能对话系统，支持多轮对话、上下文理解和知识检索。</p>
-                    <div class="project-tags">
-                        <span class="project-tag">LLM</span>
-                        <span class="project-tag">RAG</span>
-                        <span class="project-tag">Python</span>
-                    </div>
-                </div>
-                <div class="project-item">
-                    <h3>📊 数据可视化平台</h3>
-                    <p>将复杂数据转化为直观图表，支持实时数据流和交互式看板。</p>
-                    <div class="project-tags">
-                        <span class="project-tag">ECharts</span>
-                        <span class="project-tag">WebSocket</span>
-                        <span class="project-tag">Vue</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Contact Modal -->
-    <div class="modal-overlay" id="contactModal" onclick="closeModal(event, 'contactModal')">
-        <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'contactModal')">&times;</button>
-            <div class="modal-avatar">📬</div>
-            <h2>联系方式</h2>
-            <div class="contact-list">
-                <a class="contact-item" href="mailto:hello@example.com">
-                    <span class="contact-icon">📧</span>
-                    <div class="contact-info">
-                        <div class="contact-label">邮箱</div>
-                        <div class="contact-value">hello@example.com</div>
-                    </div>
-                </a>
-                <a class="contact-item" href="https://github.com/miss-zgs" target="_blank">
-                    <span class="contact-icon">🐙</span>
-                    <div class="contact-info">
-                        <div class="contact-label">GitHub</div>
-                        <div class="contact-value">github.com/miss-zgs</div>
-                    </div>
-                </a>
-                <a class="contact-item" href="#" onclick="event.preventDefault()">
-                    <span class="contact-icon">💬</span>
-                    <div class="contact-info">
-                        <div class="contact-label">微信</div>
-                        <div class="contact-value">miss_zgs</div>
-                    </div>
-                </a>
-                <a class="contact-item" href="#" onclick="event.preventDefault()">
-                    <span class="contact-icon">🐦</span>
-                    <div class="contact-info">
-                        <div class="contact-label">Twitter / X</div>
-                        <div class="contact-value">@miss_zgs</div>
-                    </div>
-                </a>
-            </div>
-        </div>
-    </div>
+    <!-- Fab -->
+    <button class="fab" id="fabBtn" style="display:none" onclick="openModal('postModal')">+</button>
 
     <!-- Login Modal -->
-    <div class="modal-overlay" id="loginModal" onclick="closeModal(event, 'loginModal')">
+    <div class="modal-overlay" id="loginModal" onclick="closeModal(event,'loginModal')">
         <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'loginModal')">&times;</button>
-            <div class="modal-avatar">🔐</div>
+            <button class="modal-close" onclick="closeModal(null,'loginModal')">&times;</button>
+            <div class="modal-icon">🔐</div>
             <h2>登录</h2>
             <form onsubmit="handleLogin(event)">
-                <div class="form-group">
-                    <label>用户名 / 邮箱</label>
-                    <input type="text" id="loginUsername" placeholder="请输入用户名或邮箱" required>
-                </div>
-                <div class="form-group">
-                    <label>密码</label>
-                    <input type="password" id="loginPassword" placeholder="请输入密码" required>
-                </div>
+                <div class="form-group"><label>用户名 / 邮箱</label><input type="text" id="loginUsername" placeholder="请输入用户名或邮箱" required></div>
+                <div class="form-group"><label>密码</label><input type="password" id="loginPassword" placeholder="请输入密码" required></div>
                 <div class="error-msg" id="loginError"></div>
                 <button type="submit" class="submit-btn" id="loginSubmitBtn">登录</button>
             </form>
-            <div class="login-footer">
-                <a onclick="switchToRegister()">注册账号</a> |
-                <a onclick="switchToForgotPassword()">忘记密码？</a>
-            </div>
+            <div class="login-footer"><a onclick="switchModal('registerModal')">注册账号</a> | <a onclick="switchModal('forgotModal')">忘记密码？</a></div>
         </div>
     </div>
 
     <!-- Register Modal -->
-    <div class="modal-overlay" id="registerModal" onclick="closeModal(event, 'registerModal')">
+    <div class="modal-overlay" id="registerModal" onclick="closeModal(event,'registerModal')">
         <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'registerModal')">&times;</button>
-            <div class="modal-avatar">📝</div>
+            <button class="modal-close" onclick="closeModal(null,'registerModal')">&times;</button>
+            <div class="modal-icon">📝</div>
             <h2>注册</h2>
             <form onsubmit="handleRegister(event)">
-                <div class="form-group">
-                    <label>用户名</label>
-                    <input type="text" id="regUsername" placeholder="3-30 位，支持字母、数字和下划线" required minlength="3" maxlength="30">
-                </div>
-                <div class="form-group">
-                    <label>邮箱</label>
-                    <input type="email" id="regEmail" placeholder="请输入邮箱" required>
-                </div>
-                <div class="form-group">
-                    <label>密码</label>
-                    <input type="password" id="regPassword" placeholder="至少 8 位，需包含大小写字母和数字" required minlength="8">
-                </div>
+                <div class="form-group"><label>用户名</label><input type="text" id="regUsername" placeholder="3-30 位，支持字母、数字和下划线" required minlength="3" maxlength="30"></div>
+                <div class="form-group"><label>邮箱</label><input type="email" id="regEmail" placeholder="请输入邮箱" required></div>
+                <div class="form-group"><label>密码</label><input type="password" id="regPassword" placeholder="至少 8 位，需包含大小写字母和数字" required minlength="8"></div>
                 <div class="error-msg" id="regError"></div>
                 <div class="success-msg" id="regSuccess"></div>
                 <button type="submit" class="submit-btn" id="regSubmitBtn">注册</button>
             </form>
-            <div class="login-footer">
-                已有账号？<a onclick="switchToLogin()">去登录</a>
-            </div>
+            <div class="login-footer">已有账号？<a onclick="switchModal('loginModal')">去登录</a></div>
         </div>
     </div>
 
-    <!-- Verify Email Modal -->
-    <div class="modal-overlay" id="verifyModal" onclick="closeModal(event, 'verifyModal')">
+    <!-- Verify Modal -->
+    <div class="modal-overlay" id="verifyModal" onclick="closeModal(event,'verifyModal')">
         <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'verifyModal')">&times;</button>
-            <div class="modal-avatar">✉️</div>
+            <button class="modal-close" onclick="closeModal(null,'verifyModal')">&times;</button>
+            <div class="modal-icon">✉️</div>
             <h2>验证邮箱</h2>
-            <form onsubmit="handleVerifyEmail(event)">
-                <div class="form-group">
-                    <label>邮箱</label>
-                    <input type="email" id="verifyEmail" placeholder="请输入你的邮箱" required>
-                </div>
-                <div class="form-group">
-                    <label>验证码</label>
-                    <div class="code-input-group">
-                        <input type="text" id="verifyCode" placeholder="6 位数字验证码" required maxlength="6">
-                    </div>
-                </div>
+            <form onsubmit="handleVerify(event)">
+                <div class="form-group"><label>邮箱</label><input type="email" id="verifyEmail" required></div>
+                <div class="form-group"><label>验证码</label><input type="text" id="verifyCode" placeholder="6 位数字验证码" required maxlength="6"></div>
                 <div class="error-msg" id="verifyError"></div>
                 <div class="success-msg" id="verifySuccess"></div>
-                <button type="submit" class="submit-btn" id="verifySubmitBtn">验证</button>
+                <button type="submit" class="submit-btn">验证</button>
             </form>
         </div>
     </div>
 
-    <!-- Forgot Password Modal -->
-    <div class="modal-overlay" id="forgotModal" onclick="closeModal(event, 'forgotModal')">
+    <!-- Forgot Modal -->
+    <div class="modal-overlay" id="forgotModal" onclick="closeModal(event,'forgotModal')">
         <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'forgotModal')">&times;</button>
-            <div class="modal-avatar">🔑</div>
+            <button class="modal-close" onclick="closeModal(null,'forgotModal')">&times;</button>
+            <div class="modal-icon">🔑</div>
             <h2>忘记密码</h2>
-            <form onsubmit="handleForgotPassword(event)">
-                <div class="form-group">
-                    <label>邮箱</label>
-                    <input type="email" id="forgotEmail" placeholder="请输入注册邮箱" required>
-                </div>
+            <form onsubmit="handleForgot(event)">
+                <div class="form-group"><label>邮箱</label><input type="email" id="forgotEmail" placeholder="请输入注册邮箱" required></div>
                 <div class="error-msg" id="forgotError"></div>
                 <div class="success-msg" id="forgotSuccess"></div>
-                <button type="submit" class="submit-btn" id="forgotSubmitBtn">发送重置链接</button>
+                <button type="submit" class="submit-btn">发送重置链接</button>
             </form>
-            <div class="login-footer">
-                <a onclick="switchToLogin()">返回登录</a>
-            </div>
+            <div class="login-footer"><a onclick="switchModal('loginModal')">返回登录</a></div>
         </div>
     </div>
 
-    <!-- Reset Password Modal -->
-    <div class="modal-overlay" id="resetModal" onclick="closeModal(event, 'resetModal')">
+    <!-- Reset Modal -->
+    <div class="modal-overlay" id="resetModal" onclick="closeModal(event,'resetModal')">
         <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'resetModal')">&times;</button>
-            <div class="modal-avatar">🔐</div>
+            <button class="modal-close" onclick="closeModal(null,'resetModal')">&times;</button>
+            <div class="modal-icon">🔐</div>
             <h2>重置密码</h2>
-            <form onsubmit="handleResetPassword(event)">
-                <div class="form-group">
-                    <label>重置令牌</label>
-                    <input type="text" id="resetToken" placeholder="粘贴邮件中的令牌" required>
-                </div>
-                <div class="form-group">
-                    <label>新密码</label>
-                    <input type="password" id="resetPassword" placeholder="至少 8 位，需包含大小写字母和数字" required minlength="8">
-                </div>
+            <form onsubmit="handleReset(event)">
+                <div class="form-group"><label>重置令牌</label><input type="text" id="resetToken" placeholder="粘贴邮件中的令牌" required></div>
+                <div class="form-group"><label>新密码</label><input type="password" id="resetPassword" placeholder="至少 8 位" required minlength="8"></div>
                 <div class="error-msg" id="resetError"></div>
                 <div class="success-msg" id="resetSuccess"></div>
-                <button type="submit" class="submit-btn" id="resetSubmitBtn">重置密码</button>
+                <button type="submit" class="submit-btn">重置密码</button>
             </form>
         </div>
     </div>
 
-    <!-- Edit Profile Modal -->
-    <div class="modal-overlay" id="editProfileModal" onclick="closeModal(event, 'editProfileModal')">
+    <!-- Create Post Modal -->
+    <div class="modal-overlay" id="postModal" onclick="closeModal(event,'postModal')">
         <div class="modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal(null, 'editProfileModal')">&times;</button>
-            <h2>编辑资料</h2>
-            <form onsubmit="handleUpdateProfile(event)">
-                <div class="form-group">
-                    <label>个人简介</label>
-                    <textarea id="editBio" rows="3" placeholder="介绍一下自己吧"></textarea>
-                </div>
-                <div class="error-msg" id="editError"></div>
-                <div class="success-msg" id="editSuccess"></div>
-                <button type="submit" class="submit-btn" id="editSubmitBtn">保存</button>
+            <button class="modal-close" onclick="closeModal(null,'postModal')">&times;</button>
+            <div class="modal-icon">✏️</div>
+            <h2>发帖</h2>
+            <form onsubmit="handleCreatePost(event)">
+                <div class="form-group"><label>标题</label><input type="text" id="postTitle" placeholder="请输入帖子标题" required maxlength="100"></div>
+                <div class="form-group"><label>内容</label><textarea id="postContent" rows="6" placeholder="说说你的想法..." required></textarea></div>
+                <div class="error-msg" id="postError"></div>
+                <button type="submit" class="submit-btn" id="postSubmitBtn">发布</button>
             </form>
         </div>
     </div>
 
     <script>
-        const API_BASE = '';
+    const API = '';
+    let currentUser = null;
+    let currentToken = null;
 
-        // Auth state
-        function checkAuth() {
-            const token = localStorage.getItem('token');
-            const user = JSON.parse(localStorage.getItem('user') || 'null');
+    // ── Helpers ──
+    function getToken() { return localStorage.getItem('token'); }
+    function getUser() { return JSON.parse(localStorage.getItem('user') || 'null'); }
+    function saveAuth(token, user) { localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user)); currentToken = token; currentUser = user; }
+    function clearAuth() { localStorage.removeItem('token'); localStorage.removeItem('user'); currentToken = null; currentUser = null; }
 
-            if (token && user) {
-                document.getElementById('loginBtn').style.display = 'none';
-                document.getElementById('registerBtn').style.display = 'none';
-                document.getElementById('logoutBtn').style.display = 'block';
-                document.getElementById('userInfo').style.display = 'block';
-                document.getElementById('userName').textContent = user.username;
+    async function api(url, opts = {}) {
+        const token = getToken();
+        const headers = { 'Content-Type': 'application/json', ...opts.headers };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        const res = await fetch(API + url, { ...opts, headers });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || data.error || '请求失败');
+        return data;
+    }
 
-                document.getElementById('mainName').textContent = `你好，我是 ${user.username}`;
-                document.getElementById('mainBio').textContent = user.bio || '这个人很懒，什么都没写';
-                document.getElementById('editProfileBtn').style.display = 'inline-flex';
+    function timeAgo(iso) {
+        const diff = Date.now() - new Date(iso).getTime();
+        const mins = Math.floor(diff / 60000);
+        if (mins < 1) return '刚刚';
+        if (mins < 60) return mins + ' 分钟前';
+        const hours = Math.floor(mins / 60);
+        if (hours < 24) return hours + ' 小时前';
+        const days = Math.floor(hours / 24);
+        if (days < 30) return days + ' 天前';
+        return new Date(iso).toLocaleDateString('zh-CN');
+    }
 
-                if (user.avatar) {
-                    document.getElementById('mainAvatar').innerHTML = `
-                        <img src="${user.avatar}" alt="avatar">
-                        <div class="avatar-upload-overlay" id="avatarUploadOverlay">更换头像</div>
-                    `;
-                }
+    function escHtml(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
 
-                if (!user.verified) {
-                    document.getElementById('verifyEmail').value = user.email;
-                    openModal('verifyModal');
-                }
-            } else {
-                document.getElementById('loginBtn').style.display = 'block';
-                document.getElementById('registerBtn').style.display = 'block';
-                document.getElementById('logoutBtn').style.display = 'none';
-                document.getElementById('userInfo').style.display = 'none';
-                document.getElementById('editProfileBtn').style.display = 'none';
-            }
+    // ── Modal ──
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(e, id) {
+        if (!e || e.target.classList.contains('modal-overlay')) document.getElementById(id).classList.remove('active');
+    }
+    function switchModal(id) {
+        document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.error-msg,.success-msg').forEach(el => { el.style.display = 'none'; el.textContent = ''; });
+        openModal(id);
+    }
+    function showError(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.style.display = 'block'; }
+    function showSuccess(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.style.display = 'block'; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('active')); });
+
+    // ── Auth ──
+    async function handleLogin(e) {
+        e.preventDefault();
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.classList.add('btn-loading'); btn.disabled = true;
+        try {
+            const data = await api('/api/login', { method: 'POST', body: JSON.stringify({ username: document.getElementById('loginUsername').value, password: document.getElementById('loginPassword').value }) });
+            saveAuth(data.token, data.user);
+            closeModal(null, 'loginModal');
+            renderNav(); renderCurrentPage();
+        } catch (err) { showError('loginError', err.message); }
+        finally { btn.disabled = false; btn.classList.remove('btn-loading'); }
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        const btn = document.getElementById('regSubmitBtn');
+        btn.classList.add('btn-loading'); btn.disabled = true;
+        try {
+            await api('/api/register', { method: 'POST', body: JSON.stringify({ username: document.getElementById('regUsername').value, email: document.getElementById('regEmail').value, password: document.getElementById('regPassword').value }) });
+            showSuccess('regSuccess', '注册成功！请查收验证邮件。');
+            setTimeout(() => switchModal('loginModal'), 1500);
+        } catch (err) { showError('regError', err.message); }
+        finally { btn.disabled = false; btn.classList.remove('btn-loading'); }
+    }
+
+    async function handleVerify(e) {
+        e.preventDefault();
+        try {
+            await api('/api/verify-email', { method: 'POST', body: JSON.stringify({ email: document.getElementById('verifyEmail').value, code: document.getElementById('verifyCode').value }) });
+            if (currentUser) { currentUser.verified = true; localStorage.setItem('user', JSON.stringify(currentUser)); }
+            showSuccess('verifySuccess', '邮箱验证成功！');
+            setTimeout(() => closeModal(null, 'verifyModal'), 1000);
+        } catch (err) { showError('verifyError', err.message); }
+    }
+
+    async function handleForgot(e) {
+        e.preventDefault();
+        try { await api('/api/forgot-password', { method: 'POST', body: JSON.stringify({ email: document.getElementById('forgotEmail').value }) }); showSuccess('forgotSuccess', '重置链接已发送，请查收邮件。'); }
+        catch (err) { showError('forgotError', err.message); }
+    }
+
+    async function handleReset(e) {
+        e.preventDefault();
+        try { await api('/api/reset-password', { method: 'POST', body: JSON.stringify({ token: document.getElementById('resetToken').value, password: document.getElementById('resetPassword').value }) }); showSuccess('resetSuccess', '密码重置成功！'); setTimeout(() => switchModal('loginModal'), 1500); }
+        catch (err) { showError('resetError', err.message); }
+    }
+
+    function handleLogout() { clearAuth(); renderNav(); navigate(''); }
+
+    // ── Nav ──
+    function renderNav() {
+        currentToken = getToken();
+        currentUser = getUser();
+        const nav = document.getElementById('navRight');
+        if (currentUser) {
+            const initial = currentUser.username.charAt(0).toUpperCase();
+            const avatarHtml = currentUser.avatar ? '<img src="' + escHtml(currentUser.avatar) + '">' : initial;
+            nav.innerHTML = '<span class="nav-user">' + escHtml(currentUser.username) + '</span>' +
+                '<div class="nav-avatar" onclick="navigate(\'me\')">' + avatarHtml + '</div>' +
+                '<button class="nav-btn nav-btn-ghost" onclick="handleLogout()">退出</button>';
+            document.getElementById('fabBtn').style.display = 'flex';
+        } else {
+            nav.innerHTML = '<button class="nav-btn nav-btn-primary" onclick="openModal(\'loginModal\')">登录</button>' +
+                '<button class="nav-btn nav-btn-ghost" onclick="openModal(\'registerModal\')">注册</button>';
+            document.getElementById('fabBtn').style.display = 'none';
         }
+    }
 
-        // Modal helpers
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-        }
+    // ── Router ──
+    function navigate(path) { location.hash = '#/' + path; }
+    function getRoute() {
+        const hash = location.hash.slice(2) || '';
+        if (hash.startsWith('post/')) return { page: 'post', id: hash.slice(5) };
+        if (hash === 'me') return { page: 'me' };
+        return { page: 'home' };
+    }
 
-        function closeModal(event, modalId) {
-            if (!event || event.target.classList.contains('modal-overlay') || event.target.classList.contains('modal-close')) {
-                document.getElementById(modalId).classList.remove('active');
-            }
-        }
+    function renderCurrentPage() {
+        const route = getRoute();
+        if (route.page === 'post') renderPostDetail(route.id);
+        else if (route.page === 'me') renderProfile();
+        else renderHome();
+    }
 
-        function openLoginModal() {
-            openModal('loginModal');
-            document.getElementById('registerModal').classList.remove('active');
-            clearMessages();
-        }
+    window.addEventListener('hashchange', renderCurrentPage);
 
-        function openRegisterModal() {
-            openModal('registerModal');
-            document.getElementById('loginModal').classList.remove('active');
-            clearMessages();
-        }
-
-        function switchToLogin() {
-            openModal('loginModal');
-            ['registerModal', 'forgotModal', 'resetModal', 'verifyModal'].forEach(id => document.getElementById(id).classList.remove('active'));
-            clearMessages();
-        }
-
-        function switchToRegister() {
-            openModal('registerModal');
-            ['loginModal', 'forgotModal', 'resetModal'].forEach(id => document.getElementById(id).classList.remove('active'));
-            clearMessages();
-        }
-
-        function switchToForgotPassword() {
-            openModal('forgotModal');
-            ['loginModal', 'registerModal'].forEach(id => document.getElementById(id).classList.remove('active'));
-            clearMessages();
-        }
-
-        function openAboutModal() {
-            openModal('aboutModal');
-        }
-
-        // Messages
-        function clearMessages() {
-            document.querySelectorAll('.error-msg, .success-msg').forEach(el => {
-                el.style.display = 'none';
-                el.textContent = '';
-            });
-        }
-
-        function showError(id, msg) {
-            const el = document.getElementById(id);
-            el.textContent = msg;
-            el.style.display = 'block';
-        }
-
-        function showSuccess(id, msg) {
-            const el = document.getElementById(id);
-            el.textContent = msg;
-            el.style.display = 'block';
-        }
-
-        // API helper
-        async function api(url, options = {}) {
-            const token = localStorage.getItem('token');
-            const headers = { 'Content-Type': 'application/json', ...options.headers };
-            if (token) headers['Authorization'] = `Bearer ${token}`;
-
-            const res = await fetch(API_BASE + url, { ...options, headers });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || '请求失败');
-            return data;
-        }
-
-        // Register
-        async function handleRegister(event) {
-            event.preventDefault();
-            clearMessages();
-            const btn = document.getElementById('regSubmitBtn');
-            btn.disabled = true;
-            btn.classList.add('btn-loading');
-            btn.disabled = true;
-
-            try {
-                const username = document.getElementById('regUsername').value;
-                const email = document.getElementById('regEmail').value;
-                const password = document.getElementById('regPassword').value;
-
-                await api('/api/register', {
-                    method: 'POST',
-                    body: JSON.stringify({ username, email, password })
-                });
-
-                showSuccess('regSuccess', '注册成功！请查收验证邮件。');
-                setTimeout(() => switchToLogin(), 2000);
-            } catch (err) {
-                showError('regError', err.message);
-            } finally {
-                btn.disabled = false;
-                btn.classList.remove('btn-loading');
-            }
-        }
-
-        // Login
-        async function handleLogin(event) {
-            event.preventDefault();
-            clearMessages();
-            const btn = document.getElementById('loginSubmitBtn');
-            btn.disabled = true;
-            btn.classList.add('btn-loading');
-            btn.disabled = true;
-
-            try {
-                const username = document.getElementById('loginUsername').value;
-                const password = document.getElementById('loginPassword').value;
-
-                const data = await api('/api/login', {
-                    method: 'POST',
-                    body: JSON.stringify({ username, password })
-                });
-
-                localStorage.setItem('token', data.token);
-                localStorage.setItem('user', JSON.stringify(data.user));
-
-                closeModal(null, 'loginModal');
-                checkAuth();
-            } catch (err) {
-                showError('loginError', err.message);
-            } finally {
-                btn.disabled = false;
-                btn.classList.remove('btn-loading');
-            }
-        }
-
-        // Verify email
-        async function handleVerifyEmail(event) {
-            event.preventDefault();
-            clearMessages();
-            const btn = document.getElementById('verifySubmitBtn');
-            btn.disabled = true;
-
-            try {
-                const email = document.getElementById('verifyEmail').value;
-                const code = document.getElementById('verifyCode').value;
-
-                await api('/api/verify-email', {
-                    method: 'POST',
-                    body: JSON.stringify({ email, code })
-                });
-
-                const user = JSON.parse(localStorage.getItem('user') || '{}');
-                user.verified = true;
-                localStorage.setItem('user', JSON.stringify(user));
-
-                showSuccess('verifySuccess', '邮箱验证成功！');
-                setTimeout(() => closeModal(null, 'verifyModal'), 1500);
-            } catch (err) {
-                showError('verifyError', err.message);
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        // Forgot password
-        async function handleForgotPassword(event) {
-            event.preventDefault();
-            clearMessages();
-            const btn = document.getElementById('forgotSubmitBtn');
-            btn.disabled = true;
-
-            try {
-                const email = document.getElementById('forgotEmail').value;
-
-                await api('/api/forgot-password', {
-                    method: 'POST',
-                    body: JSON.stringify({ email })
-                });
-
-                showSuccess('forgotSuccess', '重置链接已发送，请查收邮件。');
-            } catch (err) {
-                showError('forgotError', err.message);
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        // Reset password
-        async function handleResetPassword(event) {
-            event.preventDefault();
-            clearMessages();
-            const btn = document.getElementById('resetSubmitBtn');
-            btn.disabled = true;
-
-            try {
-                const token = document.getElementById('resetToken').value;
-                const password = document.getElementById('resetPassword').value;
-
-                await api('/api/reset-password', {
-                    method: 'POST',
-                    body: JSON.stringify({ token, password })
-                });
-
-                showSuccess('resetSuccess', '密码重置成功！即将跳转登录。');
-                setTimeout(() => switchToLogin(), 2000);
-            } catch (err) {
-                showError('resetError', err.message);
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        // Update profile
-        async function handleUpdateProfile(event) {
-            event.preventDefault();
-            clearMessages();
-            const btn = document.getElementById('editSubmitBtn');
-            btn.disabled = true;
-
-            try {
-                const bio = document.getElementById('editBio').value;
-
-                const data = await api('/api/profile', {
-                    method: 'PUT',
-                    body: JSON.stringify({ bio })
-                });
-
-                const user = JSON.parse(localStorage.getItem('user') || '{}');
-                user.bio = data.user.bio;
-                localStorage.setItem('user', JSON.stringify(user));
-
-                document.getElementById('mainBio').textContent = data.user.bio || '这个人很懒，什么都没写';
-
-                showSuccess('editSuccess', '资料已更新！');
-                setTimeout(() => closeModal(null, 'editProfileModal'), 1500);
-            } catch (err) {
-                showError('editError', err.message);
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        // Upload avatar
-        document.addEventListener('click', (e) => {
-            if (e.target.id === 'avatarUploadOverlay' || e.target.closest('.avatar-upload-overlay')) {
-                document.getElementById('avatarInput').click();
-            }
-            if (e.target.closest('.avatar') && !e.target.closest('.avatar-upload-overlay') && localStorage.getItem('token')) {
-                document.getElementById('avatarInput').click();
-            }
-        });
-
-        document.getElementById('avatarInput').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            if (file.size > 2 * 1024 * 1024) {
-                alert('文件大小不能超过 2MB');
+    // ── Home Page ──
+    let homePage = 1;
+    async function renderHome(page) {
+        if (page) homePage = page;
+        const app = document.getElementById('app');
+        app.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;">加载中...</div>';
+        try {
+            const data = await api('/api/posts?page=' + homePage + '&pageSize=10');
+            if (data.items.length === 0) {
+                app.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>还没有人发帖，来做第一个吧！</p></div>';
                 return;
             }
+            let html = '';
+            data.items.forEach(p => {
+                const initial = p.authorName ? p.authorName.charAt(0).toUpperCase() : '?';
+                html += '<div class="post-card" onclick="navigate(\'post/' + p.id + '\')">' +
+                    '<div class="post-card-header"><div class="post-author-avatar">' + escHtml(initial) + '</div>' +
+                    '<div><div class="post-author-name">' + escHtml(p.authorName) + '</div><div class="post-time">' + timeAgo(p.createdAt) + '</div></div></div>' +
+                    '<div class="post-title">' + escHtml(p.title) + '</div>' +
+                    '<div class="post-preview">' + escHtml(p.content) + '</div>' +
+                    '<div class="post-stats"><span class="post-stat">👍 ' + (p.likes ? p.likes.length : 0) + '</span><span class="post-stat">💬 ' + (p.replies ? p.replies.length : 0) + '</span></div></div>';
+            });
+            const totalPages = Math.ceil(data.total / data.pageSize);
+            if (totalPages > 1) {
+                html += '<div class="pagination">';
+                html += '<button class="page-btn" onclick="renderHome(' + (homePage - 1) + ')"' + (homePage <= 1 ? ' disabled' : '') + '>&lt;</button>';
+                for (let i = 1; i <= totalPages; i++) html += '<button class="page-btn' + (i === homePage ? ' active' : '') + '" onclick="renderHome(' + i + ')">' + i + '</button>';
+                html += '<button class="page-btn" onclick="renderHome(' + (homePage + 1) + ')"' + (homePage >= totalPages ? ' disabled' : '') + '>&gt;</button></div>';
+            }
+            app.innerHTML = html;
+        } catch (err) { app.innerHTML = '<div class="empty-state"><p>加载失败：' + escHtml(err.message) + '</p></div>'; }
+    }
 
-            const formData = new FormData();
-            formData.append('avatar', file);
+    // ── Post Detail ──
+    async function renderPostDetail(postId) {
+        const app = document.getElementById('app');
+        app.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;">加载中...</div>';
+        try {
+            const data = await api('/api/posts/' + postId);
+            const post = data.post;
+            const userId = currentUser ? currentUser.id : null;
+            const liked = post.likes && post.likes.includes(userId);
+            let html = '<div class="back-link" onclick="navigate(\'\')">← 返回首页</div>';
+            html += '<div class="post-detail"><div class="post-card-header"><div class="post-author-avatar">' + escHtml(post.authorName.charAt(0).toUpperCase()) + '</div>' +
+                '<div><div class="post-author-name">' + escHtml(post.authorName) + '</div><div class="post-time">' + timeAgo(post.createdAt) + '</div></div></div>' +
+                '<div class="post-title">' + escHtml(post.title) + '</div>' +
+                '<div class="post-content">' + escHtml(post.content) + '</div>' +
+                '<div class="post-actions">' +
+                '<button class="action-btn' + (liked ? ' liked' : '') + '" onclick="togglePostLike(\'' + postId + '\')">👍 ' + (post.likes ? post.likes.length : 0) + '</button>' +
+                '<span class="action-btn" style="cursor:default">💬 ' + (post.replies ? post.replies.length : 0) + ' 条回复</span>';
+            if (userId && post.authorId === userId) html += '<button class="action-btn delete-btn" onclick="deletePost(\'' + postId + '\')">🗑️ 删除</button>';
+            html += '</div></div>';
 
-            try {
-                const token = localStorage.getItem('token');
-                const res = await fetch(API_BASE + '/api/avatar', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: formData
+            html += '<div class="reply-section"><h3>回复</h3>';
+            if (currentUser) {
+                html += '<div class="reply-input-box"><textarea id="replyContent" placeholder="写下你的回复..."></textarea>' +
+                    '<button class="reply-send-btn" onclick="submitReply(\'' + postId + '\')">发送</button></div>';
+            } else {
+                html += '<div style="text-align:center;padding:12px;color:#999;font-size:14px"><a style="color:#667eea;cursor:pointer" onclick="openModal(\'loginModal\')">登录</a>后参与讨论</div>';
+            }
+            if (post.replies && post.replies.length > 0) {
+                post.replies.forEach(r => {
+                    const rLiked = r.likes && r.likes.includes(userId);
+                    html += '<div class="reply-item"><div class="reply-header"><span class="reply-author">' + escHtml(r.authorName) + '</span><span class="reply-time">' + timeAgo(r.createdAt) + '</span></div>' +
+                        '<div class="reply-content">' + escHtml(r.content) + '</div>' +
+                        '<div class="reply-actions">' +
+                        '<span class="reply-action' + (rLiked ? ' liked' : '') + '" onclick="toggleReplyLike(\'' + postId + '\',\'' + r.id + '\')">👍 ' + (r.likes ? r.likes.length : 0) + '</span>';
+                    if (userId && r.authorId === userId) html += '<span class="reply-action" style="color:#e74c3c" onclick="deleteReply(\'' + postId + '\',\'' + r.id + '\')">删除</span>';
+                    html += '</div></div>';
                 });
-
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error);
-
-                const user = JSON.parse(localStorage.getItem('user') || '{}');
-                user.avatar = data.avatar;
-                localStorage.setItem('user', JSON.stringify(user));
-
-                document.getElementById('mainAvatar').innerHTML = `
-                    <img src="${data.avatar}" alt="avatar">
-                    <div class="avatar-upload-overlay" id="avatarUploadOverlay">更换头像</div>
-                `;
-            } catch (err) {
-                alert(err.message);
+            } else {
+                html += '<div style="text-align:center;padding:30px;color:#ccc;font-size:14px">暂无回复</div>';
             }
-        });
+            html += '</div>';
+            app.innerHTML = html;
+        } catch (err) { app.innerHTML = '<div class="back-link" onclick="navigate(\'\')">← 返回</div><div class="empty-state"><p>' + escHtml(err.message) + '</p></div>'; }
+    }
 
-        // Edit profile
-        function openEditProfile() {
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
-            document.getElementById('editBio').value = user.bio || '';
-            openModal('editProfileModal');
-        }
+    // ── Profile ──
+    async function renderProfile() {
+        if (!currentUser) { navigate(''); return; }
+        const app = document.getElementById('app');
+        app.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;">加载中...</div>';
+        try {
+            const postsData = await api('/api/posts?pageSize=100&authorId=' + currentUser.id);
+            const repliesData = await api('/api/my/replies');
+            const initial = currentUser.username.charAt(0).toUpperCase();
+            const avatarHtml = currentUser.avatar ? '<img src="' + escHtml(currentUser.avatar) + '">' : initial;
+            let html = '<div class="back-link" onclick="navigate(\'\')">← 返回首页</div>';
+            html += '<div class="profile-header"><div class="profile-avatar">' + avatarHtml + '</div>' +
+                '<div class="profile-name">' + escHtml(currentUser.username) + '</div>' +
+                '<div class="profile-bio">' + escHtml(currentUser.bio || '这个人很懒，什么都没写') + '</div>' +
+                '<div class="profile-stats"><div><div class="profile-stat-num">' + postsData.total + '</div><div class="profile-stat-label">帖子</div></div>' +
+                '<div><div class="profile-stat-num">' + repliesData.replies.length + '</div><div class="profile-stat-label">回复</div></div></div></div>';
 
-        // Logout
-        function handleLogout() {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            location.reload();
-        }
+            html += '<div class="tab-bar"><div class="tab-item active" onclick="showProfileTab(\'posts\',this)">我的帖子</div><div class="tab-item" onclick="showProfileTab(\'replies\',this)">我的回复</div></div>';
+            html += '<div id="profilePosts">';
+            if (postsData.items.length === 0) html += '<div class="empty-state"><p>还没有发过帖子</p></div>';
+            else postsData.items.forEach(p => {
+                html += '<div class="post-card" onclick="navigate(\'post/' + p.id + '\')">' +
+                    '<div class="post-title">' + escHtml(p.title) + '</div>' +
+                    '<div class="post-preview">' + escHtml(p.content) + '</div>' +
+                    '<div class="post-stats"><span class="post-stat">👍 ' + (p.likes ? p.likes.length : 0) + '</span><span class="post-stat">💬 ' + (p.replies ? p.replies.length : 0) + '</span><span class="post-time">' + timeAgo(p.createdAt) + '</span></div></div>';
+            });
+            html += '</div><div id="profileReplies" style="display:none">';
+            if (repliesData.replies.length === 0) html += '<div class="empty-state"><p>还没有回复过帖子</p></div>';
+            else repliesData.replies.forEach(r => {
+                html += '<div class="post-card" onclick="navigate(\'post/' + r.postId + '\')">' +
+                    '<div style="font-size:13px;color:#999;margin-bottom:6px">回复了《' + escHtml(r.postTitle) + '》</div>' +
+                    '<div class="reply-content">' + escHtml(r.content) + '</div>' +
+                    '<div class="post-time" style="margin-top:6px">' + timeAgo(r.createdAt) + '</div></div>';
+            });
+            html += '</div>';
+            app.innerHTML = html;
+        } catch (err) { app.innerHTML = '<div class="back-link" onclick="navigate(\'\')">← 返回</div><div class="empty-state"><p>' + escHtml(err.message) + '</p></div>'; }
+    }
 
-        // ESC to close modals
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('active'));
-            }
-        });
+    function showProfileTab(tab, el) {
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('profilePosts').style.display = tab === 'posts' ? '' : 'none';
+        document.getElementById('profileReplies').style.display = tab === 'replies' ? '' : 'none';
+    }
 
-        // Init
-        checkAuth();
+    // ── Actions ──
+    async function handleCreatePost(e) {
+        e.preventDefault();
+        const btn = document.getElementById('postSubmitBtn');
+        btn.classList.add('btn-loading'); btn.disabled = true;
+        try {
+            await api('/api/posts', { method: 'POST', body: JSON.stringify({ title: document.getElementById('postTitle').value, content: document.getElementById('postContent').value }) });
+            closeModal(null, 'postModal');
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            renderHome(1);
+        } catch (err) { showError('postError', err.message); }
+        finally { btn.disabled = false; btn.classList.remove('btn-loading'); }
+    }
+
+    async function submitReply(postId) {
+        const textarea = document.getElementById('replyContent');
+        const content = textarea.value.trim();
+        if (!content) return;
+        try { await api('/api/posts/' + postId + '/replies', { method: 'POST', body: JSON.stringify({ content }) }); renderPostDetail(postId); }
+        catch (err) { alert(err.message); }
+    }
+
+    async function togglePostLike(postId) {
+        if (!currentUser) { openModal('loginModal'); return; }
+        try { await api('/api/posts/' + postId + '/like', { method: 'POST' }); renderPostDetail(postId); }
+        catch (err) { alert(err.message); }
+    }
+
+    async function toggleReplyLike(postId, replyId) {
+        if (!currentUser) { openModal('loginModal'); return; }
+        try { await api('/api/posts/' + postId + '/replies/' + replyId + '/like', { method: 'POST' }); renderPostDetail(postId); }
+        catch (err) { alert(err.message); }
+    }
+
+    async function deletePost(postId) {
+        if (!confirm('确定删除这篇帖子吗？')) return;
+        try { await api('/api/posts/' + postId, { method: 'DELETE' }); navigate(''); }
+        catch (err) { alert(err.message); }
+    }
+
+    async function deleteReply(postId, replyId) {
+        if (!confirm('确定删除这条回复吗？')) return;
+        try { await api('/api/posts/' + postId + '/replies/' + replyId, { method: 'DELETE' }); renderPostDetail(postId); }
+        catch (err) { alert(err.message); }
+    }
+
+    // ── Init ──
+    renderNav();
+    renderCurrentPage();
     </script>
 </body>
 </html>

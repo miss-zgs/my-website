@@ -347,6 +347,121 @@ async def reset_password(request: Request, body: ResetPasswordRequest):
     return {"message": "Password reset successful"}
 
 
+# --- Posts API ---
+
+class CreatePostRequest(BaseModel):
+    title: str
+    content: str
+
+    @field_validator("title")
+    @classmethod
+    def title_valid(cls, value: str) -> str:
+        value = value.strip()
+        if not value or len(value) > 100:
+            raise ValueError("标题不能为空且不超过 100 字")
+        return value
+
+    @field_validator("content")
+    @classmethod
+    def content_valid(cls, value: str) -> str:
+        value = value.strip()
+        if not value or len(value) > 10000:
+            raise ValueError("内容不能为空且不超过 10000 字")
+        return value
+
+
+class CreateReplyRequest(BaseModel):
+    content: str
+
+    @field_validator("content")
+    @classmethod
+    def content_valid(cls, value: str) -> str:
+        value = value.strip()
+        if not value or len(value) > 5000:
+            raise ValueError("回复不能为空且不超过 5000 字")
+        return value
+
+
+@app.post("/api/posts")
+async def create_post(body: CreatePostRequest, current_user: dict = Depends(get_current_user)):
+    post = await storage.create_post(
+        author_id=current_user["id"],
+        author_name=current_user["username"],
+        title=body.title,
+        content=body.content,
+    )
+    return {"message": "发帖成功", "post": post}
+
+
+@app.get("/api/posts")
+async def list_posts(page: int = 1, pageSize: int = 10, authorId: Optional[str] = None):
+    result = await storage.get_posts(page=page, page_size=pageSize, author_id=authorId)
+    return result
+
+
+@app.get("/api/posts/{post_id}")
+async def get_post_detail(post_id: str):
+    post = await storage.get_post(post_id)
+    if not post:
+        raise HTTPException(status_code=404, detail="帖子不存在")
+    return {"post": post}
+
+
+@app.delete("/api/posts/{post_id}")
+async def delete_post(post_id: str, current_user: dict = Depends(get_current_user)):
+    deleted = await storage.delete_post(post_id, current_user["id"])
+    if not deleted:
+        raise HTTPException(status_code=403, detail="无权删除或帖子不存在")
+    return {"message": "已删除"}
+
+
+# --- Replies API ---
+
+@app.post("/api/posts/{post_id}/replies")
+async def add_reply(post_id: str, body: CreateReplyRequest, current_user: dict = Depends(get_current_user)):
+    reply = await storage.add_reply(
+        post_id=post_id,
+        author_id=current_user["id"],
+        author_name=current_user["username"],
+        content=body.content,
+    )
+    if not reply:
+        raise HTTPException(status_code=404, detail="帖子不存在")
+    return {"message": "回复成功", "reply": reply}
+
+
+@app.delete("/api/posts/{post_id}/replies/{reply_id}")
+async def delete_reply(post_id: str, reply_id: str, current_user: dict = Depends(get_current_user)):
+    deleted = await storage.delete_reply(post_id, reply_id, current_user["id"])
+    if not deleted:
+        raise HTTPException(status_code=403, detail="无权删除或回复不存在")
+    return {"message": "已删除"}
+
+
+@app.get("/api/my/replies")
+async def get_my_replies(current_user: dict = Depends(get_current_user)):
+    replies = await storage.get_user_replies(current_user["id"])
+    return {"replies": replies}
+
+
+# --- Likes API ---
+
+@app.post("/api/posts/{post_id}/like")
+async def toggle_like_post(post_id: str, current_user: dict = Depends(get_current_user)):
+    result = await storage.toggle_post_like(post_id, current_user["id"])
+    if not result:
+        raise HTTPException(status_code=404, detail="帖子不存在")
+    return result
+
+
+@app.post("/api/posts/{post_id}/replies/{reply_id}/like")
+async def toggle_like_reply(post_id: str, reply_id: str, current_user: dict = Depends(get_current_user)):
+    result = await storage.toggle_reply_like(post_id, reply_id, current_user["id"])
+    if not result:
+        raise HTTPException(status_code=404, detail="回复不存在")
+    return result
+
+
 # --- SPA Fallback ---
 @app.get("/{full_path:path}")
 async def serve_spa(full_path: str):
